@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TweetSenseAI · Twitter Sentiment Analysis</title>
+<meta name="description" content="TweetSenseAI: a Bidirectional LSTM that classifies tweets as Negative, Neutral or Positive, running live in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%A6%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a14;--bg2:#0d1226;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.1);--tx:#eef1fb;--mut:#8f9bbd;--neg:#ff5d7a;--neu:#f5b942;--pos:#35e0a1;--c2:#4d9bff;--acc:#a78bfa;--ok:#35e0a1;--glass:rgba(10,14,28,.6);--sh:0 20px 60px rgba(0,0,0,.45)}
+[data-theme=light]{--bg:#f6f4ee;--bg2:#ebe7dc;--card:rgba(255,255,255,.7);--line:rgba(20,24,50,.12);--tx:#14182f;--mut:#5b6486;--neg:#e0284f;--neu:#c98a0a;--pos:#0fa56f;--c2:#1f6fe5;--acc:#7c4dff;--ok:#0fa56f;--glass:rgba(246,244,238,.7);--sh:0 20px 50px rgba(40,40,80,.15)}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{font-family:'Space Grotesk',system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.6;overflow-x:hidden;transition:background .6s,color .6s}
+body *{transition:background-color .5s,border-color .5s,color .5s}
+#net{position:fixed;inset:0;z-index:-2;width:100%;height:100%}
+.orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.35;z-index:-1;animation:fl 18s ease-in-out infinite}
+.o1{width:420px;height:420px;background:var(--neg);top:-120px;left:-100px}.o2{width:480px;height:480px;background:var(--c2);bottom:-160px;right:-120px;animation-delay:-6s}.o3{width:300px;height:300px;background:var(--acc);top:45%;left:55%;animation-delay:-11s}
+[data-theme=light] .orb{opacity:.28}
+@keyframes fl{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(60px,40px) scale(1.12)}66%{transform:translate(-40px,70px) scale(.92)}}
+.w{max-width:1080px;margin:auto;padding:0 22px}
+nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(16px);background:var(--glass);border-bottom:1px solid var(--line)}
+nav .w{display:flex;align-items:center;justify-content:space-between;height:62px}
+.logo{font-weight:700;letter-spacing:-.02em}.logo b{color:var(--c2)}.logo i{color:var(--neg);font-style:normal}
+.nl{display:flex;gap:22px;align-items:center}.nl a{color:var(--mut);text-decoration:none;font-size:.92rem}.nl a:hover{color:var(--tx)}
+@media(max-width:700px){.nl a{display:none}}
+#inv{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:30px;padding:8px 16px;cursor:pointer;font:500 .88rem 'Space Grotesk';display:flex;gap:8px;align-items:center}
+#inv:hover{border-color:var(--acc);box-shadow:0 0 22px -4px var(--acc)}#inv span{display:inline-block;transition:transform .7s cubic-bezier(.3,1.6,.5,1)}
+[data-theme=light] #inv span{transform:rotate(180deg)}
+header{padding:110px 0 70px;text-align:center}
+.pill{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--card);padding:6px 14px;border-radius:30px;font-size:.82rem;color:var(--mut)}
+.pill::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pu 2s infinite}
+@keyframes pu{70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+h1{font-size:clamp(2.6rem,10.5vw,6.2rem);line-height:1;letter-spacing:-.045em;margin:24px 0 18px;font-weight:700}
+.gt{background:linear-gradient(90deg,var(--neg),var(--acc),var(--c2),var(--neg));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gs 6s linear infinite}
+@keyframes gs{to{background-position:300% 0}}
+.sub{color:var(--mut);font-size:1.15rem;max-width:640px;margin:auto;min-height:2lh}.sub b{color:var(--tx)}.cur{display:inline-block;width:2px;height:1.1em;background:var(--acc);vertical-align:text-bottom;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.cta{display:flex;gap:12px;justify-content:center;margin-top:34px;flex-wrap:wrap}
+.btn{border:0;cursor:pointer;font:600 1rem 'Space Grotesk';padding:13px 26px;border-radius:12px;color:#fff;text-decoration:none;background:linear-gradient(120deg,var(--c2),var(--acc));position:relative;overflow:hidden;transition:transform .2s,box-shadow .3s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 12px 30px -8px var(--acc)}.btn:active{transform:scale(.97)}
+.btn::after{content:'';position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg)}.btn:hover::after{left:140%;transition:left .7s}
+.btn.o{background:var(--card);color:var(--tx);border:1px solid var(--line)}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:64px}@media(max-width:700px){.kp{grid-template-columns:repeat(2,1fr)}}
+.kp div{padding:18px;border:1px solid var(--line);background:var(--card);border-radius:16px;backdrop-filter:blur(8px)}
+.kp strong{display:block;font-size:2rem;font-family:'JetBrains Mono';letter-spacing:-.04em}.kp small{color:var(--mut)}
+section{padding:70px 0}.eb{font:600 .78rem 'JetBrains Mono';color:var(--acc);letter-spacing:.14em;text-transform:uppercase}
+h2{font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-.03em;margin:6px 0 28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;backdrop-filter:blur(10px);box-shadow:var(--sh)}
+.tilt{transition:transform .15s,border-color .3s}.tilt:hover{border-color:var(--acc)}
+.rv{opacity:0;transform:translateY(34px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+.tabs{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:30px;margin-bottom:18px;background:var(--card)}
+.tabs button{border:0;background:transparent;color:var(--mut);font:500 .9rem 'Space Grotesk';padding:8px 18px;border-radius:30px;cursor:pointer}
+.tabs button.on{background:linear-gradient(120deg,var(--c2),var(--acc));color:#fff}
+.pane{display:none}.pane.on{display:block}
+textarea{width:100%;min-height:130px;background:transparent;color:var(--tx);border:1px solid var(--line);border-radius:14px;padding:16px;font:1rem 'Space Grotesk';resize:vertical;outline:0}
+textarea:focus{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 20%,transparent)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--tx);padding:7px 14px;border-radius:30px;cursor:pointer;font:.85rem 'Space Grotesk'}.chip:hover{border-color:var(--acc);transform:translateY(-2px)}
+.mut{color:var(--mut)}.sp{flex:1}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}@media(max-width:700px){.g2{grid-template-columns:1fr}}
+.res{display:flex;gap:18px;align-items:center}.ring{position:relative;width:110px;height:110px;flex:none}.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9;stroke-linecap:round}.ring .t{stroke:var(--line)}.ring .p{stroke:var(--mut);stroke-dasharray:276.5;stroke-dashoffset:276.5;transition:stroke-dashoffset 1.1s cubic-bezier(.2,.9,.2,1),stroke .5s}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 1.35rem 'JetBrains Mono'}
+.res h3{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:500}.res .lb{font-size:1.6rem;font-weight:700}.res .mm{font:.8rem 'JetBrains Mono';color:var(--mut)}
+.res.pop{animation:pop .5s}@keyframes pop{40%{transform:scale(1.04)}}
+.bw{margin:16px 0}.bw:first-child{margin-top:0}.bw .l{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.9rem;margin-bottom:6px}.bw .l span:last-child{font-family:'JetBrains Mono';color:var(--mut);font-size:.8rem}
+.tr{height:12px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:5px}.tr i{display:block;height:100%;width:0;border-radius:9px;transition:width 1.4s cubic-bezier(.2,.9,.2,1);position:relative;overflow:hidden}
+.tr i::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:sh 2.4s infinite}@keyframes sh{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.neg i{background:var(--neg)}.neu i{background:var(--neu)}.pos i{background:var(--pos)}
+.win{display:inline-block;margin-bottom:20px;padding:8px 16px;border-radius:30px;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok);font-weight:600;border:1px solid var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{padding:11px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:500}td+td,th+th{font-family:'JetBrains Mono'}.best{color:var(--ok);font-weight:700}
+tr.avg td{color:var(--mut);border-bottom:0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+.imgs{align-items:start}.imgs figure img{width:100%;border-radius:14px;background:#fff;border:1px solid var(--line)}.imgs figcaption{color:var(--mut);font-size:.85rem;margin-top:8px}
+.ex h3{margin-bottom:6px}.ex p{color:var(--mut)}.ex .ic{font-size:2rem;margin-bottom:8px}.ls h3{color:var(--c2)}.bi h3{color:var(--acc)}
+code{font:.85rem 'JetBrains Mono';background:var(--line);padding:2px 7px;border-radius:6px}
+.bt{max-height:340px;overflow:auto;margin-top:16px;border:1px solid var(--line);border-radius:14px}.bt table{font-size:.88rem}.bt td:nth-child(2){font-family:'Space Grotesk';word-break:break-word}.bt th{position:sticky;top:0;background:var(--bg2)}
+.tag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.8rem;font-weight:600;color:#fff}.tag.neg{background:var(--neg)}.tag.neu{background:var(--neu)}.tag.pos{background:var(--pos)}
+.lk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.lk a{display:flex;gap:12px;align-items:center;padding:18px;border:1px solid var(--line);background:var(--card);border-radius:16px;text-decoration:none;color:var(--tx);font-weight:500;transition:transform .25s,border-color .25s,box-shadow .25s}
+.lk a:hover{transform:translateY(-6px) rotate(-.6deg);border-color:var(--acc);box-shadow:0 14px 34px -12px var(--acc)}.lk em{font-style:normal;font-size:1.5rem}
+.vid{aspect-ratio:16/9;border-radius:16px;overflow:hidden;margin-top:20px;border:1px solid var(--line);display:none}.vid.short{aspect-ratio:9/16;max-width:340px;margin:20px auto 0}.vid iframe{width:100%;height:100%;border:0}
+footer{text-align:center;color:var(--mut);padding:50px 0 60px;border-top:1px solid var(--line);font-size:.9rem}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style></head>
+<body>
+<canvas id="net"></canvas><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+<nav><div class="w"><div class="logo">Tweet<b>Sense</b><i>AI</i></div>
+<div class="nl"><a href="#demo">Demo</a><a href="#results">Results</a><a href="#how">How it works</a><a href="#data">Dataset &amp; Code</a><a href="#links">Links</a>
+<button id="inv" title="Invert colors"><span>◐</span> Invert</button></div></div></nav>
+
+<header class="w">
+<div class="pill">Deep Learning Semester Project · Part B</div>
+<h1><span class="gt">TweetSenseAI</span></h1>
+<p class="sub" id="typ"></p>
+<div class="cta"><a class="btn" href="#demo">Try the live demo</a><a class="btn o" href="#results">See the results</a></div>
+<div class="kp">
+<div class="rv"><strong id="k1" data-count="0" data-sfx="%">–</strong><small>Validation accuracy</small></div>
+<div class="rv"><strong id="k2" data-count="0" data-sfx="%">–</strong><small>Macro F1-score</small></div>
+<div class="rv"><strong id="k3">–</strong><small>Validation tweets</small></div>
+<div class="rv"><strong id="k4">–</strong><small>Parameters</small></div>
+</div></header>
+
+<main class="w">
+<section id="demo"><div class="eb rv">01 · Live prediction</div><h2 class="rv">Paste a tweet. Watch the model feel it.</h2>
+<div class="card rv">
+<div class="tabs" role="tablist"><button class="on" id="tb1" role="tab" data-p="p1">🔍 Single tweet</button><button id="tb2" role="tab" data-p="p2">📊 Bulk analysis</button></div>
+
+<div class="pane on" id="p1">
+<textarea id="txt" maxlength="1000" placeholder="e.g. I love Pakistan cricket team!"></textarea>
+<div class="row" id="ex"></div>
+<div class="row"><button class="btn" id="go">Analyze sentiment</button><button class="chip" id="clr">Clear</button><span class="sp"></span><span class="mut" id="wc">0 words</span><span class="mut" id="st">Loading model…</span></div>
+<div class="g2">
+<div class="card res tilt" id="rc"><div class="ring"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="44"/><circle class="p" id="rr" cx="50" cy="50" r="44"/></svg><b id="rp">–</b></div><div><h3>BiLSTM verdict</h3><div class="lb" id="rl">Waiting…</div><div class="mm" id="rm">confidence –</div></div></div>
+<div class="card" id="pb"></div>
+</div><p class="mut" id="ag" style="margin-top:16px;min-height:1.6em"></p>
+</div>
+
+<div class="pane" id="p2">
+<textarea id="bulk" style="min-height:170px" placeholder="Paste tweets here, one per line…"></textarea>
+<div class="row"><button class="btn" id="bgo">Analyze all</button><button class="chip" id="bsm">Load sample</button><button class="chip" id="bcl">Clear</button><span class="sp"></span><span class="mut" id="bst"></span></div>
+<div id="bout" style="display:none"><div class="g2"><div class="card" id="bsum"></div><div class="bt" style="margin-top:0"><table id="btbl"></table></div></div></div>
+</div>
+</div></section>
+
+<section id="results"><div class="eb rv">02 · Evaluation</div><h2 class="rv">How well does it really do?</h2>
+<div class="rv"><span class="win" id="wn" style="display:none"></span></div>
+<div class="g2" style="margin-top:0"><div class="card rv"><div id="bars"><p class="mut">Loading metrics…</p></div></div><div class="card rv"><table id="tbl"></table></div></div>
+<div class="g2 imgs">
+<figure class="rv"><img src="model/training_curves.png" alt="Training curves: LSTM vs basic RNN baseline" loading="lazy"><figcaption>Training curves. The basic RNN baseline barely moves, the LSTM keeps learning.</figcaption></figure>
+<figure class="rv"><img src="model/confusion_lstm.png" alt="LSTM confusion matrix on the test set" loading="lazy"><figcaption>Confusion matrix on the held-out test tweets.</figcaption></figure>
+</div></section>
+
+<section id="how"><div class="eb rv">03 · Intuition</div><h2 class="rv">Why a Bidirectional LSTM?</h2>
+<div class="g2" style="margin-top:0">
+<div class="card ex ls rv tilt"><div class="ic">🧠</div><h3>LSTM memory</h3><p>A basic RNN squeezes everything into one hidden state and its gradients vanish over long sequences. An LSTM adds a cell state with input, forget and output gates, so it learns what to keep, erase and reveal. In our runs the basic RNN stalled near 39% validation accuracy while the LSTM climbed past 80%.</p></div>
+<div class="card ex bi rv tilt"><div class="ic">↔️</div><h3>Reading both ways</h3><p>Tweets are short and context can sit on either side of a word: “not <i>bad</i> at all” or “<i>thanks</i> for nothing”. A bidirectional layer runs one LSTM left-to-right and one right-to-left, then joins both summaries before the classifier decides.</p></div></div></section>
+
+<section id="data"><div class="eb rv">04 · Dataset &amp; code</div><h2 class="rv">What is under the hood</h2>
+<div class="g2" style="margin-top:0" id="info"></div></section>
+
+<section id="links"><div class="eb rv">05 · Submission</div><h2 class="rv">Everything in one place</h2>
+<div class="lk rv" id="lk"></div><div class="vid" id="vid"></div></section>
+</main>
+<footer>Built with Keras &amp; vanilla JavaScript · TweetSenseAI · Deep Learning Semester Project</footer>
+<noscript><p style="text-align:center;padding:20px">TweetSenseAI needs JavaScript enabled.</p></noscript>
+<script src="model/model-data.js"></script>
+<script src="script.js"></script>
+</body></html>

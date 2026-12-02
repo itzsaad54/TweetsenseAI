@@ -1,0 +1,9 @@
+{
+  "max_len": 50,
+  "vocab_size": 10000,
+  "labels": [
+    "Negative",
+    "Neutral",
+    "Positive"
+  ]
+}

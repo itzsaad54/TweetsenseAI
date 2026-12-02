@@ -1,0 +1,53 @@
+{
+ "labels": [
+  "Negative",
+  "Neutral",
+  "Positive"
+ ],
+ "test_samples": 8174,
+ "accuracy": 0.8237093222412527,
+ "confusion": [
+  [
+   2645,
+   176,
+   214
+  ],
+  [
+   253,
+   1924,
+   275
+  ],
+  [
+   278,
+   245,
+   2164
+  ]
+ ],
+ "per_class": {
+  "Negative": {
+   "precision": 0.832808564231738,
+   "recall": 0.871499176276771,
+   "f1": 0.8517146997262921,
+   "support": 3035
+  },
+  "Neutral": {
+   "precision": 0.8204690831556504,
+   "recall": 0.7846655791190864,
+   "f1": 0.8021680216802167,
+   "support": 2452
+  },
+  "Positive": {
+   "precision": 0.8156803618545043,
+   "recall": 0.8053591365835504,
+   "f1": 0.8104868913857678,
+   "support": 2687
+  }
+ },
+ "macro": {
+  "precision": 0.8229860030806307,
+  "recall": 0.820507963993136,
+  "f1": 0.8214565375974255
+ },
+ "weighted_f1": 0.8232992879841872,
+ "note": "Derived from model/confusion_lstm.png (test-set confusion matrix)."
+}

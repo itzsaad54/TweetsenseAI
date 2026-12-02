@@ -1,0 +1,102 @@
+{
+ "labels": [
+  "Negative",
+  "Neutral",
+  "Positive"
+ ],
+ "max_len": 50,
+ "vocab_size": 10000,
+ "oov_index": 1,
+ "embedding_dim": 64,
+ "lstm_units": 48,
+ "dense_units": 32,
+ "params": 686595,
+ "tokenizer_docs": 46318,
+ "tensors": [
+  {
+   "name": "embedding",
+   "shape": [
+    10000,
+    64
+   ],
+   "offset": 0
+  },
+  {
+   "name": "fwd_K",
+   "shape": [
+    64,
+    192
+   ],
+   "offset": 2560000
+  },
+  {
+   "name": "fwd_R",
+   "shape": [
+    48,
+    192
+   ],
+   "offset": 2609152
+  },
+  {
+   "name": "fwd_b",
+   "shape": [
+    192
+   ],
+   "offset": 2646016
+  },
+  {
+   "name": "bwd_K",
+   "shape": [
+    64,
+    192
+   ],
+   "offset": 2646784
+  },
+  {
+   "name": "bwd_R",
+   "shape": [
+    48,
+    192
+   ],
+   "offset": 2695936
+  },
+  {
+   "name": "bwd_b",
+   "shape": [
+    192
+   ],
+   "offset": 2732800
+  },
+  {
+   "name": "dense1_w",
+   "shape": [
+    96,
+    32
+   ],
+   "offset": 2733568
+  },
+  {
+   "name": "dense1_b",
+   "shape": [
+    32
+   ],
+   "offset": 2745856
+  },
+  {
+   "name": "dense2_w",
+   "shape": [
+    32,
+    3
+   ],
+   "offset": 2745984
+  },
+  {
+   "name": "dense2_b",
+   "shape": [
+    3
+   ],
+   "offset": 2746368
+  }
+ ],
+ "bytes": 2746380
+}
